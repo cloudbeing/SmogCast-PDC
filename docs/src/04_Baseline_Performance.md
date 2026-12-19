@@ -5,13 +5,14 @@ author: "Group: Shameer (F2023266578), Zain Bashir (F2023266596), Noor ul Huda (
 date: "December 2026"
 ---
 
-All numbers in this report are **real measurements** from the files in `03_Serial_Baseline/results/`. They can be regenerated with `bash bench/benchmark.sh 5`. When the course lab machine is announced we will re-run the same script there and add a column; nothing in the method changes.
+All numbers in this report are **real measurements** taken on the machine described in Section 1 (a 4-core cloud Linux virtual machine), stored in `03_Serial_Baseline/results/`. Anyone can reproduce them with `bash bench/benchmark.sh 5`; on different hardware the absolute times will differ, but the method and the conclusions (input parsing dominates, the stencil is memory-bound) are expected to hold.
 
 # 1. Platform
 
 | Item | Value |
 |---|---|
-| CPU | Intel Xeon Processor @ 2.30 GHz (x86-64, AVX-512 capable), virtual machine (KVM) |
+| Machine | Cloud Linux virtual machine (KVM) |
+| CPU | Intel Xeon Processor @ 2.30 GHz (x86-64, AVX-512 capable) |
 | Cores / threads | 4 cores, 1 thread per core, 1 socket |
 | Caches | L1d 48 KB per core, L2 2 MB per core (8 MB total), L3 504 MB shared |
 | RAM | 15 GB |
