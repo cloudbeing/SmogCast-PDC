@@ -1,0 +1,6 @@
+SmogCast serial baseline
+grid 480 x 480, dx = 250.0 m, dt = 33.0275 s, 109 steps/hour, 5232 steps total
+observed max(|u|+|v|) = 5.149 m/s, stability number = 0.786 (must be <= 1)
+final field: min 43.878053, max 50.825326, checksum 4.104183203683e+07
+TIMING read_initial=0.023213 read_forcing=3.389188 stencil=2.891147 reductions=0.087532 write=0.093199 compute=2.978679 total=6.491598
+cell updates = 1.2055e+09, stencil throughput = 416.95 Mcell-updates/s

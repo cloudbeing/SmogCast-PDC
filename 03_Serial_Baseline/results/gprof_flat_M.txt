@@ -1,0 +1,15 @@
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total           
+ time   seconds   seconds    calls  ms/call  ms/call  name    
+ 91.62      4.48     4.48 129438473     0.00     0.00  stencil_step(Grid const&, Grid&, Forcing const&, double, double, double, double)
+  1.64      4.56     0.08 119049825     0.00     0.00  frame_dummy
+  1.64      4.64     0.08       48     1.67    25.70  ForcingReader::read_hour(int, Forcing&)
+  1.02      4.69     0.05                             _init
+  0.82      4.73     0.04       48     0.83    44.69  reduce(Grid const&, std::vector<double, std::allocator<double> > const&, double, std::vector<int, std::allocator<int> > const&, int, std::vector<double, std::allocator<double> > const&, int)
+  0.61      4.76     0.03 44236800     0.00     0.00  int& std::forward<int&>(std::remove_reference<int&>::type&)
+  0.61      4.79     0.03                             main
+  0.41      4.81     0.02 44236800     0.00     0.00  double& std::forward<double&>(std::remove_reference<double&>::type&)
+  0.41      4.83     0.02 33408000     0.00     0.00  double const& std::max<double>(double const&, double const&)
+  0.41      4.85     0.02 11059200     0.00     0.00  std::pair<double, int>::pair<double&, int&, true>(double&, int&)

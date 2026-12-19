@@ -1,0 +1,8 @@
+Experiment: same serial.cpp, tier M, compiled two ways (2026-12-19, same machine)
+-O2 -std=c++17 (baseline flags)          : stencil 2.94 s (min of 5 runs), loop NOT vectorised (-fopt-info-vec-missed)
+-O3 -march=native -std=c++17 (3 runs)    : stencil 2.358 / 2.706 / 2.388 s  -> min 2.36 s (about 20 % faster)
+Final grids differ: max relative difference 2.27e-13 (not bit-identical).
+Reason: -march=native enables FMA (fused multiply-add), which rounds once instead of twice,
+so the arithmetic order/rounding changes. This is the same kind of difference we expect
+between serial and parallel versions, and is why Phase 2 uses a relative tolerance (1e-9)
+instead of demanding bit-identical output.

@@ -1,0 +1,19 @@
+== Analytic test cases ==
+PASS  uniform field stays uniform: max deviation 0.00e+00
+PASS  pure decay matches (1 - lambda dt)^n: exact 93.0227631978, max error 1.85e-13
+PASS  diffusion conserves mass: total 500.000000000024 (expected 500)
+PASS  diffusion is symmetric: max asymmetry 0.00e+00
+PASS  emission adds E per hour: max error 0.00e+00
+PASS  threshold counts (C=46 after 1 h, 82 after 2 h): cells above 50/100 per hour: [(0, 0), (256, 0)]
+PASS  eastward wind moves the blob u*t/dx cells east: centre of mass column 16.70, expected 16.70
+PASS  no negative concentrations: min 0.000e+00
+== C++ vs independent NumPy model ==
+grid 64x64, 672 steps: max |cpp - numpy| = 4.995e-12, max relative = 1.124e-13
+PASS
+grid 120x120, 1200 steps: max |cpp - numpy| = 5.016e-12, max relative = 1.094e-13
+PASS
+== Determinism: two runs give bit-identical output ==
+PASS  identical final_pm25.csv
+== Tier M (480x480) C++ vs NumPy, run separately (slow) ==
+grid 480x480, 5232 steps: max |cpp - numpy| = 5.052e-12, max relative = 1.139e-13
+PASS

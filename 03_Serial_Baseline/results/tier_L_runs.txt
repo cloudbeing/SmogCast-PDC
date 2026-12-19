@@ -1,0 +1,12 @@
+SmogCast serial baseline
+grid 1200 x 1200, dx = 100.0 m, dt = 11.2500 s, 320 steps/hour, 15360 steps total
+observed max(|u|+|v|) = 5.157 m/s, stability number = 0.805 (must be <= 1)
+final field: min 43.275488, max 56.118993, checksum 2.533105200424e+08
+TIMING read_initial=0.206514 read_forcing=23.990222 stencil=86.139696 reductions=0.616619 write=0.394657 compute=86.756315 total=111.381674
+cell updates = 2.2118e+10, stencil throughput = 256.77 Mcell-updates/s
+SmogCast serial baseline
+grid 1200 x 1200, dx = 100.0 m, dt = 11.2500 s, 320 steps/hour, 15360 steps total
+observed max(|u|+|v|) = 5.157 m/s, stability number = 0.805 (must be <= 1)
+final field: min 43.275488, max 56.118993, checksum 2.533105200424e+08
+TIMING read_initial=0.140264 read_forcing=23.559444 stencil=88.987433 reductions=0.632905 write=0.437807 compute=89.620338 total=113.782015
+cell updates = 2.2118e+10, stencil throughput = 248.56 Mcell-updates/s
