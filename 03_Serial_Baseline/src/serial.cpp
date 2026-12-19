@@ -22,6 +22,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
@@ -334,8 +335,9 @@ int main(int argc, char** argv) {
     // ---------------- output files ----------------
     FILE *fsum = nullptr, *fdist = nullptr, *fhot = nullptr;
     if (cfg.write_outputs) {
-        std::string mk = "mkdir -p '" + cfg.output_dir + "'";
-        if (std::system(mk.c_str()) != 0) { std::cerr << "cannot create output dir\n"; return 1; }
+        std::error_code ec;  // portable (Linux and Windows), no shell call
+        std::filesystem::create_directories(cfg.output_dir, ec);
+        if (ec) { std::cerr << "cannot create output dir\n"; return 1; }
         fsum = std::fopen((cfg.output_dir + "/hourly_summary.csv").c_str(), "w");
         fdist = std::fopen((cfg.output_dir + "/hourly_district_stats.csv").c_str(), "w");
         fhot = std::fopen((cfg.output_dir + "/hourly_top_hotspots.csv").c_str(), "w");

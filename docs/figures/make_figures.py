@@ -107,7 +107,7 @@ ax.legend(frameon=False, fontsize=8, ncol=2)
 fig.tight_layout(); fig.savefig(f"{OUT}/fig_hourly.png"); plt.close(fig)
 
 # 5. Time breakdown -------------------------------------------------------------
-rows = list(csv.DictReader(open(f"{BASE}/results/timings.csv")))
+rows = list(csv.DictReader(open(f"{BASE}/results/cloud_xeon/timings.csv")))
 fig, ax = plt.subplots(figsize=(8, 2.6))
 parts = [("read_forcing", "read hourly forcing CSV", S1), ("stencil", "stencil time loop", S2),
          ("other", "reductions + output + initial read", S3)]

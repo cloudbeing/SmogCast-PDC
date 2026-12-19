@@ -54,13 +54,15 @@ Air-quality cell (client), schools, hospitals/health, citizens, industry/kilns/t
 
 **Q: Timing method?** `std::chrono::steady_clock` inside the program, separate timers for input, stencil, reductions, output; 1 warm-up + 5 runs; report min, mean, sd; same binary (-O2), same input.
 
-**Q: Results?** Tier S: total 0.25 s (stencil 0.033 s). Tier M: total 6.7 s min / 7.7 s mean (stencil 2.94 s min). Reading the CSV forcing is 50–81 % of the time.
+**Q: Results?** On our laptop (Lenovo ThinkPad L14, Intel Core i5-10310U, 4 cores / 8 threads, 16 GB, Windows 10, MinGW g++ 16.2 -O2, 5 runs, minimum reported): tier S total 2.81 s (stencil 0.077 s), tier M total 41.9 s min / 50.7 s mean (stencil 5.32 s). Reading the CSV forcing is 86–95 % of the time. We also ran it on a 4-core cloud Linux VM (Xeon 2.3 GHz, g++ 13.3): tier S 0.25 s, tier M 6.7 s, reading 50–81 %.
+
+**Q: Why is the laptop so much slower at reading?** Our probe (`bench/io_probe.cpp`) shows reading the lines takes only ~0.15 s; ~95 % of the read time is `strtod`/`strtol` in Microsoft's C library (UCRT), which is much slower than Linux glibc. Not the disk.
 
 **Q: What does profiling show?** callgrind: `strtod` (text→number) is 44 % of instructions at tier S; gprof: the stencil is 92 % of our own code's time. The stencil loop isn't vectorised at -O2 (the upwind `if`); -O3 -march=native is 20 % faster and changes results by 2e-13 (FMA) — that's why we need a tolerance.
 
-**Q: Performance model?** ≈ 20 flops and ≈ 48 bytes per update → 0.42 flop/byte → memory bound. DRAM model (10.9 GB/s) predicts 5.3 s for M, measured 2.94 s because M's 9.2 MB working set fits in cache; so two regimes: cache-resident (measured rate) and DRAM-resident (bytes/bandwidth). We tested it on tier L: cache-rate predicted 54 s, DRAM model 97 s, measured 87.6 s — the DRAM model was within 11 %.
+**Q: Performance model?** ≈ 20 flops and ≈ 48 bytes per update → 0.42 flop/byte → memory bound. DRAM model (10.9 GB/s) predicts 5.3 s for M, measured 2.94 s because M's 9.2 MB working set fits in cache; so two regimes: cache-resident (measured rate) and DRAM-resident (bytes/bandwidth). On the laptop (6 MB L3) tier M does not fit in cache, and the DRAM model at 10.2 GB/s predicts 5.66 s vs 5.32 s measured (within 6 %): one laptop core already uses all the memory bandwidth. We tested it on tier L (cloud): cache-rate predicted 54 s, DRAM model 97 s, measured 87.6 s — the DRAM model was within 11 %.
 
-**Q: Amdahl?** If CSV reading stays serial, f = 0.52 → max speedup 1.9×, S(4) = 1.56×. If input is made fast/overlapped, f ≈ 0.01 → S(4) ≈ 3.9 (expect 3.0–3.6 due to shared bandwidth).
+**Q: Amdahl?** If CSV reading stays serial: laptop f = 0.88 → max 1.14×, S(4) = 1.10×; cloud f = 0.52 → max 1.9×, S(4) = 1.56×. If input is made fast/overlapped, f ≈ 0.01 → S(4) ≈ 3.9 (expect 3.0–3.6 due to shared bandwidth).
 
 **Q: When should we NOT parallelise?** Tier S (1 km quick-look): 0.033 s of compute — thread/GPU/MPI overheads would eat any gain.
 

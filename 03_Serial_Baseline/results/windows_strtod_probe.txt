@@ -1,0 +1,5 @@
+bench/io_probe.cpp on dataset/data_S/hourly_forcing.csv (691,201 lines), Lenovo i5-10310U, Windows 10, MinGW g++ 16.2 (UCRT):
+run 1: fgets only, mode r 0.166 s | fgets only, mode rb 0.114 s | fgets + strtol/strtod 2.858 s
+run 2: fgets only, mode r 0.199 s | fgets only, mode rb 0.163 s | fgets + strtol/strtod 4.694 s
+Conclusion: reading the lines costs ~0.1-0.2 s; ~95 % of the "read_forcing" time on Windows is the
+text->number conversion (strtod/strtol in the Microsoft UCRT C library), which is far slower than glibc on Linux.

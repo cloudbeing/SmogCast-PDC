@@ -1,14 +1,14 @@
-date: 2026-12-19T10:05Z
-compiler: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+date: 2026-12-19T10:49Z
+compiler: g++.exe (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r3) 16.2.0
 flags: -O2 -std=c++17
-CPU(s):                                  4
-Model name:                              Intel(R) Xeon(R) Processor @ 2.30GHz
-Thread(s) per core:                      1
-Core(s) per socket:                      4
-Socket(s):                               1
-L1d cache:                               192 KiB (4 instances)
-L2 cache:                                8 MiB (4 instances)
-L3 cache:                                504 MiB (1 instance)
-               total        used        free      shared  buff/cache   available
-Mem:            15Gi       416Mi        15Gi        16Mi       212Mi        15Gi
-Linux vm 6.18.44-fc-v3140 #1 SMP PREEMPT_DYNAMIC @0 x86_64 x86_64 x86_64 GNU/Linux
+MINGW64_NT-10.0-19045 shameer 3.6.7-fb42d713.x86_64 2026-03-29 11:44 UTC x86_64 Msys
+--- Windows hardware details (collected with PowerShell Get-CimInstance; lscpu/free do not exist on Windows) ---
+machine: Lenovo ThinkPad L14 (model 20U2S11203), on AC power, Windows "Balanced" power plan
+CPU: Intel(R) Core(TM) i5-10310U CPU @ 1.70GHz (Comet Lake, 15 W laptop part, turbo up to 4.4 GHz)
+cores/threads: 4 cores, 8 threads (Hyper-Threading), 1 socket
+caches: L2 1024 KB total (256 KB per core), L3 6144 KB shared
+RAM: 16 GB DDR4 @ 2667 MT/s (single module)
+storage: SK hynix BC511 512 GB NVMe SSD (data on drive D:)
+OS: Microsoft Windows 10 Pro 10.0.19045
+toolchain: WinLibs MinGW-w64 (UCRT runtime) g++ 16.2.0, run from Git Bash; Python 3.11.9 + NumPy 2.4.6
+memory bandwidth (bench/membw.cpp, best of 5): 10.23 GB/s

@@ -31,7 +31,7 @@ Requirements: `g++` (C++17), `make`, `python3` (standard library only for the ge
 ```bash
 cd 03_Serial_Baseline
 bash run.sh            # build, run tier S (120x120), run all tests   (~10 s)
-bash run.sh M          # also generate and run tier M (480x480)      (~2 min, 365 MB data)
+bash run.sh M          # also generate and run tier M (480x480)      (~2 min, ~450 MB data)
 ```
 
 Step by step:
@@ -45,6 +45,22 @@ g++ -O2 -std=c++17 -o serial src/serial.cpp          # or: make
 bash tests/run_tests.sh                              # verification suite
 bash bench/benchmark.sh 5                            # 5 timed runs per tier -> results/
 ```
+
+### Windows without WSL (how the laptop numbers in 04 were measured)
+
+Install [Git for Windows](https://git-scm.com/download/win) (gives Git Bash), Python 3 with `pip install numpy`, and unzip a [WinLibs MinGW-w64](https://winlibs.com) g++ anywhere (any drive). In Git Bash:
+
+```bash
+export PATH=/d/SmogCast/tools/mingw64/bin:$PATH    # folder where you unzipped WinLibs
+alias python3=python                               # or put a python3 wrapper on PATH
+cd 03_Serial_Baseline
+g++ -O2 -std=c++17 -o serial src/serial.cpp
+(cd dataset && python3 make_tier.py 480 480 data_M)
+bash tests/run_tests.sh
+bash bench/benchmark.sh 5
+```
+
+`make` and `lscpu` are not available there; build with `g++` directly, and the benchmark script will record only the compiler and `uname` in `results/system_info.txt`.
 
 ### Outputs (written to `output/tier_X/`)
 
