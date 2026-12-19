@@ -1,7 +1,7 @@
 ---
 title: "SmogCast — 01 Problem Analysis"
 subtitle: "CC425 Parallel and Distributed Computing · CCP Phase 1 · Activity A1.1"
-author: "Group: ____________________ (fill in member names and roll numbers)"
+author: "Group: Shameer (F2023266578), Zain Bashir (F2023266596), Noor ul Huda (F2023266591), Khadija Idrees (F2023266566)"
 date: "December 2026"
 ---
 

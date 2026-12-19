@@ -4,12 +4,12 @@ _Each member fills in their own rows and commits this file from their own GitHub
 
 ## Group
 
-| # | Name | Roll number | GitHub username | Phase 1 lead area |
+| # | Name | Roll number | GitHub username | Phase 1 lead area (suggested, edit as agreed) |
 |---|---|---|---|---|
-| 1 | | | | A1.1 Problem analysis (stakeholders, requirements, assumptions) |
-| 2 | | | | A1.2 Decomposition design (dependencies, Foster, platform strategies) |
-| 3 | | | | A1.3 Serial baseline (C++ code, dataset, tests) |
-| 4 | | | | A1.4 Baseline performance (timing, profiling, model) |
+| 1 | Shameer | F2023266578 | | A1.1 Problem analysis (stakeholders, requirements, assumptions) |
+| 2 | Zain Bashir | F2023266596 | | A1.2 Decomposition design (dependencies, Foster, platform strategies) |
+| 3 | Noor ul Huda | F2023266591 | | A1.3 Serial baseline (C++ code, dataset, tests) |
+| 4 | Khadija Idrees | F2023266566 | | A1.4 Baseline performance (timing, profiling, model) |
 
 Group leader: ________________
 

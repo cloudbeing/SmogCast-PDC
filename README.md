@@ -2,7 +2,16 @@
 
 A 48-hour PM2.5 smog forecast for a 120 km × 120 km grid around Lahore, built first as a verified serial C++ baseline (Phase 1) and later in OpenMP, MPI and CUDA (Phase 2–3).
 
-**Group:** _fill in: name — roll number — role_ (see `Contribution_Log.md`)
+**Group members**
+
+| Name | Roll number |
+|---|---|
+| Shameer | F2023266578 |
+| Zain Bashir | F2023266596 |
+| Noor ul Huda | F2023266591 |
+| Khadija Idrees | F2023266566 |
+
+Roles and weekly work: see [`Contribution_Log.md`](Contribution_Log.md).
 
 ## Phase 1 deliverables
 
