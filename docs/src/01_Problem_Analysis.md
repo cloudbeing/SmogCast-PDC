@@ -1,7 +1,7 @@
 ---
-title: "SmogCast — 01 Problem Analysis"
+title: "SmogCast: 01 Problem Analysis"
 subtitle: "CC425 Parallel and Distributed Computing · CCP Phase 1 · Activity A1.1"
-author: "Group: Shameer (F2023266578), Zain Bashir (F2023266596), Noor ul Huda (F2023266591), Khadija Idrees (F2023266566)"
+author: "Group: Noor ul Huda (F2023266591), Shameer (F2023266578), Zain Bashir (F2023266596), Khadija Idrees (F2023266566)"
 date: "December 2026"
 ---
 
@@ -24,11 +24,11 @@ C<sup>n+1</sup><sub>i,j</sub> = C<sup>n</sup><sub>i,j</sub> + Δt · [ K(C<sub>i
 
 Every cell is updated from itself and its four neighbours (a **five-point stencil**). The time step is limited by stability: Δt ≤ 0.9 / ((|u|<sub>max</sub> + |v|<sub>max</sub>)/Δx + 4K/Δx²), rounded down so that a whole number of steps fills each hour.
 
-**Intended output.** For every forecast hour 1–48: district mean and maximum PM2.5 for the 9 districts, population-weighted exposure, the number of cells above each threshold (150 and 250 µg/m³), the top-20 hotspot cells, and the final concentration map. Later phases add an ensemble of at least 16 members and a 1 km exceedance-probability map.
+**Intended output.** For every forecast hour 1 to 48: district mean and maximum PM2.5 for the 9 districts, population-weighted exposure, the number of cells above each threshold (150 and 250 µg/m³), the top-20 hotspot cells, and the final concentration map. Later phases add an ensemble of at least 16 members and a 1 km exceedance-probability map.
 
 **Project objective.** Find the grid resolution, ensemble size and computing platform (serial, OpenMP, MPI, CUDA) that produce a reliable, defensible advisory within the 60-minute window and the available resources, and be able to justify that choice with measurements.
 
-**Why it is a parallel computing problem.** The work grows very quickly with resolution. Halving the cell size quadruples the cells *and* shrinks the stable time step, so going from 100 m to 50 m multiplies the work by 10, not 4. At 50 m one ensemble member needs 2.2 × 10¹¹ cell updates; 16–32 members cannot be done serially within an hour (see 04_Baseline_Performance).
+**Why it is a parallel computing problem.** The work grows very quickly with resolution. Halving the cell size quadruples the cells *and* shrinks the stable time step, so going from 100 m to 50 m multiplies the work by 10, not 4. At 50 m one ensemble member needs 2.2 × 10¹¹ cell updates; 16 to 32 members cannot be done serially within an hour (see 04_Baseline_Performance).
 
 # 2. Stakeholder analysis
 
@@ -71,10 +71,10 @@ The CCP states that R1, R2, R3 and R6 **cannot all be met** at tier XL with 32 m
 |---|---|---|
 | AC1 | End-to-end wall-clock time (read + compute + write) ≤ 3600 s for the chosen tier × members × platform, measured with `std::chrono::steady_clock`, minimum of ≥ 5 runs | Phase 3 |
 | AC2 | District statistics computed at ≤ 250 m; school-area statistics at ≤ 100 m (or nested fine grid) | Phase 3 |
-| AC3 | Ensemble of ≥ 16 members; exceedance probability reported per 1 km cell for 150 and 250 µg/m³ | Phase 2–3 |
+| AC3 | Ensemble of ≥ 16 members; exceedance probability reported per 1 km cell for 150 and 250 µg/m³ | Phase 2 to 3 |
 | AC4 | Serial baseline matches an independent reference implementation with max relative error ≤ 1 × 10⁻⁹ on tiers S and M, and passes all analytic tests | **Phase 1 (met: 1.1 × 10⁻¹³)** |
 | AC5 | Every parallel version matches the serial output with max relative error ≤ 1 × 10⁻⁹ per cell (proposed tolerance, justified in Phase 2) | Phase 2 |
-| AC6 | Threshold rule: a cell whose serial and parallel values straddle a threshold, and differ by less than the tolerance, is reported as **borderline** and counted as exceeding (health-cautious) — never silently dropped | Phase 2 |
+| AC6 | Threshold rule: a cell whose serial and parallel values straddle a threshold, and differ by less than the tolerance, is reported as **borderline** and counted as exceeding (health-cautious), never silently dropped | Phase 2 |
 | AC7 | GPU used for ≤ 30 minutes per forecast; total node-hours within the stated cap | Phase 3 |
 | AC8 | Every output file listed in R5 is produced every hour (48 rows per statistic) | **Phase 1 (met)** |
 | AC9 | Results reproducible: same inputs + same seed give bit-identical serial output | **Phase 1 (met)** |
@@ -97,7 +97,7 @@ The client has not specified everything. These are our working assumptions. Each
 | A10 | **Population:** smooth density peaked at the city centre (Gaussian, σ = 15 % of domain, plus a 0.1 floor) | Generator supplies no population grid; city centre is the most populated |
 | A11 | **Temperature and humidity** are read but not used in the Phase 1 update | The supplied update has no temperature or humidity term. If the instructor specifies one, it plugs into the decay or emission term |
 | A12 | **Thresholds** are 150 and 250 µg/m³ (client example) | Given in R3 |
-| A13 | **Phase 1 runs one ensemble member** (the generator's single wind field) | The supplied generator produces one wind field; ensembles are a Phase 2–3 topic |
+| A13 | **Phase 1 runs one ensemble member** (the generator's single wind field) | The supplied generator produces one wind field; ensembles are a Phase 2 to 3 topic |
 | A14 | **Accuracy target:** agreement with the serial reference to 10⁻⁹ relative; no target versus real observations | Data are synthetic, so no real accuracy can be measured |
 | A15 | **Course platform:** our measurements come from a 4-core Intel Xeon (2.3 GHz), 15 GB RAM, Linux; numbers will be re-measured on the lab machine | Exact course hardware not yet announced |
 
@@ -107,4 +107,4 @@ The client has not specified everything. These are our working assumptions. Each
 
 ![PM2.5 at hour 0 and at hour 48 (tier S). Dashed lines show the 3 × 3 district partition.](../figures/fig_pm25_maps.png){width=95%}
 
-The westerly wind (u ≈ 2.5 m/s) carries the initial hotspots east and the emissions keep a background of 45–58 µg/m³. With this synthetic dataset **no cell exceeds 150 µg/m³** during the 48 hours, so no district would trigger school closure. The threshold logic is still verified with a dedicated test case (see 03_Serial_Baseline/results/test_report.txt).
+The westerly wind (u ≈ 2.5 m/s) carries the initial hotspots east and the emissions keep a background of 45 to 58 µg/m³. With this synthetic dataset **no cell exceeds 150 µg/m³** during the 48 hours, so no district would trigger school closure. The threshold logic is still verified with a dedicated test case (see 03_Serial_Baseline/results/test_report.txt).

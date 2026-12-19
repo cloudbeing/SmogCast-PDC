@@ -1,14 +1,14 @@
-# SmogCast — CC425 Parallel and Distributed Computing (Fall 2026)
+# SmogCast: CC425 Parallel and Distributed Computing (Fall 2026)
 
-A 48-hour PM2.5 smog forecast for a 120 km × 120 km grid around Lahore, built first as a verified serial C++ baseline (Phase 1) and later in OpenMP, MPI and CUDA (Phase 2–3).
+A 48-hour PM2.5 smog forecast for a 120 km × 120 km grid around Lahore, built first as a verified serial C++ baseline (Phase 1) and later in OpenMP, MPI and CUDA (Phase 2 to 3).
 
 **Group members**
 
 | Name | Roll number |
 |---|---|
+| Noor ul Huda | F2023266591 |
 | Shameer | F2023266578 |
 | Zain Bashir | F2023266596 |
-| Noor ul Huda | F2023266591 |
 | Khadija Idrees | F2023266566 |
 
 Roles and weekly work: see [`Contribution_Log.md`](Contribution_Log.md).
@@ -21,8 +21,8 @@ Roles and weekly work: see [`Contribution_Log.md`](Contribution_Log.md).
 | [`02_Decomposition_Design.pdf`](02_Decomposition_Design.pdf) | A1.2 | Dependency analysis, partition diagram, Foster's four steps, halo/communication needs, OpenMP/MPI/CUDA strategies, rejected alternatives |
 | [`03_Serial_Baseline/`](03_Serial_Baseline) | A1.3 | Serial C++ program, dataset generator, configuration, sample output, verification suite |
 | [`04_Baseline_Performance.pdf`](04_Baseline_Performance.pdf) | A1.4 | Hardware/compiler, methodology, timings, profiling, performance model, Amdahl bound, predictions |
-| [`Contribution_Log.md`](Contribution_Log.md) | — | Work performed by each member |
-| [`docs/`](docs) | — | Markdown sources and figures for the PDFs, `build_pdfs.sh`, viva notes |
+| [`Contribution_Log.md`](Contribution_Log.md) | n/a | Work performed by each member |
+| [`docs/`](docs) | n/a | Markdown sources and figures for the PDFs and `build_pdfs.sh` |
 
 ## Quick start (Linux, macOS, or Windows with WSL)
 
@@ -102,8 +102,8 @@ bash docs/build_pdfs.sh                # needs pandoc + LibreOffice
 
 ## Sources and reused code
 
-* `generate_smogcast_dataset.py` — instructor, *SmogCast Synthetic Dataset Generation Guide* (unchanged).
-* Model equations, stability limit and work table — instructor, *CC425 PDC CCP Fall 2026* and *CC425 SmogCast Phase Guidelines*.
+* `generate_smogcast_dataset.py`, instructor, *SmogCast Synthetic Dataset Generation Guide* (unchanged).
+* Model equations, stability limit and work table, instructor, *CC425 PDC CCP Fall 2026* and *CC425 SmogCast Phase Guidelines*.
 * No third-party libraries in the C++ program (C++17 standard library only).
 
 ## AI assistance disclosure

@@ -1,7 +1,7 @@
 ---
-title: "SmogCast — 04 Baseline Performance"
+title: "SmogCast: 04 Baseline Performance"
 subtitle: "CC425 Parallel and Distributed Computing · CCP Phase 1 · Activities A1.3 (methodology) and A1.4"
-author: "Group: Shameer (F2023266578), Zain Bashir (F2023266596), Noor ul Huda (F2023266591), Khadija Idrees (F2023266566)"
+author: "Group: Noor ul Huda (F2023266591), Shameer (F2023266578), Zain Bashir (F2023266596), Khadija Idrees (F2023266566)"
 date: "December 2026"
 ---
 
@@ -45,7 +45,7 @@ Memory bandwidth is measured with a STREAM-style triad (`bench/membw.cpp`, best 
 The instructor has not yet published a reference output, so we verified the serial program three independent ways (`03_Serial_Baseline/results/test_report.txt`):
 
 1. **Analytic tests** on tiny synthetic inputs with known answers: a uniform field stays uniform (error 0); pure decay equals (1 − λΔt)<sup>n</sup> (error 1.9 × 10⁻¹³); diffusion conserves total mass (error 2 × 10⁻¹⁴) and stays symmetric; emission adds exactly E per hour; threshold counts are exact; an eastward wind moves a blob exactly u·t/Δx = 7.20 cells east; no negative concentrations.
-2. **Independent re-implementation** in NumPy (`tests/reference_model.py`, whole-array slicing instead of loops). Maximum relative difference from the C++ program: **1.1 × 10⁻¹³ on 64 × 64, tier S and tier M** — the size of normal floating-point rounding.
+2. **Independent re-implementation** in NumPy (`tests/reference_model.py`, whole-array slicing instead of loops). Maximum relative difference from the C++ program: **1.1 × 10⁻¹³ on 64 × 64, tier S and tier M**, the size of normal floating-point rounding.
 3. **Determinism:** two runs give bit-identical output files.
 
 The whole suite passes on both machines (Linux/glibc and Windows/MinGW), so the program is portable. The only change needed for Windows was creating the output folder with `std::filesystem::create_directories` instead of calling the shell command `mkdir -p`.
@@ -95,11 +95,11 @@ Reading the forcing file is **95 %** of the run at tier S and **86 %** at tier M
 
 Cloud mean ± sd for reference: tier S total 0.257 ± 0.004 s, tier M total 7.71 ± 0.80 s (full tables in `results/cloud_xeon/timing_summary.txt`).
 
-**Why is reading 10–13× slower on the laptop?** We measured it with a small probe (`bench/io_probe.cpp`, `results/windows_strtod_probe.txt`): just reading the 691,201 lines of the tier-S forcing file with `fgets` takes only 0.11–0.20 s, but reading **and converting** the numbers with `strtod`/`strtol` takes 2.9–4.7 s. So about 95 % of the read time on Windows is the text-to-number conversion inside Microsoft's C library (UCRT), which is much slower than the Linux C library (glibc). This is not a slow disk. It makes the Phase 3 plan (binary input or our own fast number parser) even more important.
+**Why is reading 10 to 13× slower on the laptop?** We measured it with a small probe (`bench/io_probe.cpp`, `results/windows_strtod_probe.txt`): just reading the 691,201 lines of the tier-S forcing file with `fgets` takes only 0.11 to 0.20 s, but reading **and converting** the numbers with `strtod`/`strtol` takes 2.9 to 4.7 s. So about 95 % of the read time on Windows is the text-to-number conversion inside Microsoft's C library (UCRT), which is much slower than the Linux C library (glibc). This is not a slow disk. It makes the Phase 3 plan (binary input or our own fast number parser) even more important.
 
-**Why is the stencil 1.8–2.3× slower?** The laptop has the same measured memory bandwidth (10.2 vs 10.9 GB/s) but much smaller caches (6 MB L3 instead of 8 MB L2 + 504 MB L3), so tier M's 9.2 MB working set no longer fits in cache on the laptop and the stencil runs at DRAM speed (Section 6.2).
+**Why is the stencil 1.8 to 2.3× slower?** The laptop has the same measured memory bandwidth (10.2 vs 10.9 GB/s) but much smaller caches (6 MB L3 instead of 8 MB L2 + 504 MB L3), so tier M's 9.2 MB working set no longer fits in cache on the laptop and the stencil runs at DRAM speed (Section 6.2).
 
-## 4.4 Tier L (1,200 × 1,200, 2.21 × 10¹⁰ cell updates) — a test of the model (cloud machine)
+## 4.4 Tier L (1,200 × 1,200, 2.21 × 10¹⁰ cell updates), a test of the model (cloud machine)
 
 Tier L tests the performance model built from tiers S and M (Section 6). On the cloud machine we generated the tier-L input (≈ 3 GB, not in git) and ran it twice (`results/tier_L_runs.txt`):
 
@@ -120,7 +120,7 @@ The stencil rate fell to **257 M updates/s** (from 410 at tier M): the 58 MB wor
 |---|---|
 | **Reading the CSV forcing file is the largest single cost**: 95 % (S) and 86 % (M) on the laptop, 81 % (S) and 50 % (M) on the cloud machine. | Timers; on the laptop 95 % of the reading time is `strtod`/`strtol` (`io_probe`); on Linux callgrind shows `strtod` (text → double conversion) alone is **44 %** of all instructions at tier S, `strtol` another 7 %. |
 | The **stencil loop is the computational hotspot**: 92 % of the program's own (non-library) time. | gprof: `stencil_step` 91.6 % self time. |
-| Reductions and output are small (≈ 1–2 % each). | Timers. |
+| Reductions and output are small (≈ 1 to 2 % each). | Timers. |
 | The stencil loop is **not vectorised** with `-O2` (the `if (u > 0)` upwind choice blocks it). With `-O3 -march=native` it runs about 20 % faster (2.36 s vs 2.94 s), and the result changes by 2.3 × 10⁻¹³ because of fused multiply-add. | `-fopt-info-vec-missed`; `results/compiler_flags_experiment.txt`. This is also evidence for using a tolerance, not bit-equality, in Phase 2. |
 | On the cloud machine tier M runs at 410 M updates/s although DRAM could only feed ~227 M updates/s: its working set fits in cache. On the laptop (6 MB L3) it does not fit, and the stencil runs at 227 M updates/s, almost exactly the DRAM limit. | Section 6.2. |
 
@@ -157,7 +157,7 @@ Going from L to XL multiplies cells by 4 and steps by 2.5, so work grows by **10
 | **Laptop: measured stencil time (min)** | **0.077 s** | **5.32 s** |
 | **Laptop: ratio measured / model** | **0.95** | **0.94** |
 
-On the cloud machine the pure-DRAM model over-predicts for S and M because both working sets fit in its very large caches (S in each core's 2 MB L2, M within the 8 MB of L2 plus the L3), and caches deliver more bandwidth than DRAM. The model therefore has two regimes: **cache-resident**, where we use the measured rate (410–525 M updates/s), and **DRAM-resident**, where time = updates × 48 B / bandwidth.
+On the cloud machine the pure-DRAM model over-predicts for S and M because both working sets fit in its very large caches (S in each core's 2 MB L2, M within the 8 MB of L2 plus the L3), and caches deliver more bandwidth than DRAM. The model therefore has two regimes: **cache-resident**, where we use the measured rate (410 to 525 M updates/s), and **DRAM-resident**, where time = updates × 48 B / bandwidth.
 
 **The laptop confirms the DRAM regime.** With only 6 MB of L3, tier M (9.2 MB) cannot stay in cache, and the DRAM model predicts the laptop's stencil time within **6 %** for both tiers (tier S, 0.58 MB, is larger than the laptop's 256 KB L2 and is fed from L3 at a similar rate). This is the result we predicted in Phase 1 for "a typical PC with a smaller L3". Note that 227 M updates/s × 48 B ≈ 10.9 GB/s, so **one laptop core already uses the whole memory bandwidth**.
 
@@ -183,7 +183,7 @@ Amdahl's law: S(p) = 1 / (f + (1 − f)/p), where f is the fraction that stays s
 |---|---|---|---|
 | A (laptop). Parallelise stencil + reductions, keep CSV reading serial | (0.232 + 43.682 + 0.468) / 50.668 = **0.88** | **1.14×** | 1.10× |
 | A (cloud). Same, cloud machine | (0.027 + 3.892 + 0.083) / 7.712 = **0.52** | **1.9×** | 1.56× |
-| B. Compute only (input already in memory, e.g. binary input or reading overlapped with compute) | ≈ 0.01 (pointer swap, barriers, merge of top-20) | ≈ 100× | 3.9× (Amdahl). **Cloud: 3.0–3.6× expected** (4 cores share cache/memory bandwidth). **Laptop: only ≈ 1.0–1.3× expected for tier M**, because one core already uses all 10.2 GB/s of DRAM bandwidth (Section 6.2) |
+| B. Compute only (input already in memory, e.g. binary input or reading overlapped with compute) | ≈ 0.01 (pointer swap, barriers, merge of top-20) | ≈ 100× | 3.9× (Amdahl). **Cloud: 3.0 to 3.6× expected** (4 cores share cache/memory bandwidth). **Laptop: only ≈ 1.0 to 1.3× expected for tier M**, because one core already uses all 10.2 GB/s of DRAM bandwidth (Section 6.2) |
 
 Like the CCP's own example (20 % serial → at most 5×), our measurements show that **leaving input parsing serial would cap the whole program at under 2× on the cloud machine, and at only 1.14× on our laptop, however many cores we use**. Speeding up input (binary format, parallel parsing, or prefetching the next hour while computing the current one) is therefore a Phase 3 priority, not only the stencil.
 
@@ -191,10 +191,10 @@ Like the CCP's own example (20 % serial → at most 5×), our measurements show 
 
 | Platform | Prediction (tier M, stencil time unless stated) | How we will check |
 |---|---|---|
-| OpenMP, 4 threads, cloud machine | 0.8–1.0 s (speedup 3.0–3.6×); end-to-end with serial CSV reading ≈ 4.5 s (1.5–1.6×) | Same benchmark script, `OMP_NUM_THREADS=1..4` |
-| OpenMP, 4 threads, our laptop | 4.1–5.3 s (only 1.0–1.3×: memory-bandwidth bound); end-to-end ≈ 41–50 s, almost no gain until input parsing is fixed | Same script on the laptop |
+| OpenMP, 4 threads, cloud machine | 0.8 to 1.0 s (speedup 3.0 to 3.6×); end-to-end with serial CSV reading ≈ 4.5 s (1.5 to 1.6×) | Same benchmark script, `OMP_NUM_THREADS=1..4` |
+| OpenMP, 4 threads, our laptop | 4.1 to 5.3 s (only 1.0 to 1.3×: memory-bandwidth bound); end-to-end ≈ 41 to 50 s, almost no gain until input parsing is fixed | Same script on the laptop |
 | MPI, 4 processes, one node | ≈ 0.9 s (≈ 3.3×), halo time < 5 % of the run | Timers around halo exchange |
-| CUDA (GPU with ~300 GB/s) | ≈ 0.2 s (~15×); host–device transfers ≈ 22 ms in total | `nvprof`/Nsight timings, kernel vs memcpy |
+| CUDA (GPU with ~300 GB/s) | ≈ 0.2 s (~15×); host-device transfers ≈ 22 ms in total | `nvprof`/Nsight timings, kernel vs memcpy |
 | Serial tier S | No platform will beat the serial stencil time (0.033 s cloud, 0.077 s laptop) by much: too little work to cover thread start-up, messages or GPU transfers. This is our candidate **"do not parallelise"** case (1 km quick-look). | Measured speedup ≤ 1.5× or slower |
 
 ## 6.6 What this means for the 60-minute deadline (R1)
@@ -206,7 +206,7 @@ Serial estimates on the cloud machine (S/M measured; L measured; XL from the DRA
 | Tier M, 16 members | 16 × 7.7 s ≈ 2 min (laptop: 16 × 50.7 s ≈ 13.5 min) | Yes (both machines) |
 | Tier L, 16 members | 16 × 112 s ≈ 30 min | Yes, with little margin |
 | Tier L, 32 members | 32 × 112 s ≈ 60 min | **No margin** (fails R1 once human-review buffer and I/O jitter are counted) |
-| Tier XL, 16 members | 16 × (≈ 973 s + ≈ 90 s) ≈ 4.7 h | **No — parallelism required** |
-| Tier XL, 32 members | ≈ 9.4 h | **No** — needs CPU + GPU and/or a nested design |
+| Tier XL, 16 members | 16 × (≈ 973 s + ≈ 90 s) ≈ 4.7 h | **No, parallelism required** |
+| Tier XL, 32 members | ≈ 9.4 h | **No**, needs CPU + GPU and/or a nested design |
 
 On our laptop every tier-L and tier-XL figure is larger still, because reading is about 10× slower there; so on ordinary Windows PCs the input format matters as much as the number of cores. These are the numbers we will refine in Phase 3 to choose the recommended configuration.

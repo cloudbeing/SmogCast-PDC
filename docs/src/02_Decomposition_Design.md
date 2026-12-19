@@ -1,7 +1,7 @@
 ---
-title: "SmogCast — 02 Decomposition Design"
+title: "SmogCast: 02 Decomposition Design"
 subtitle: "CC425 Parallel and Distributed Computing · CCP Phase 1 · Activity A1.2"
-author: "Group: Shameer (F2023266578), Zain Bashir (F2023266596), Noor ul Huda (F2023266591), Khadija Idrees (F2023266566)"
+author: "Group: Noor ul Huda (F2023266591), Shameer (F2023266578), Zain Bashir (F2023266596), Khadija Idrees (F2023266566)"
 date: "December 2026"
 ---
 
@@ -51,7 +51,7 @@ Step n + 1 reads the values written by step n, so the steps form a chain. **The 
 | Hourly reductions (sum, max, count) | last step of the hour | Yes: associative operations → parallel reduction |
 | Top-20 hotspots | last step of the hour | Yes: each worker keeps a local top-20, then one merge of P × 20 candidates |
 | Reading next hour's forcing | nothing from the stencil | Can overlap with the current hour's computation (prefetch) |
-| Different ensemble members (Phase 2–3) | nothing from each other | Yes, embarrassingly parallel |
+| Different ensemble members (Phase 2 to 3) | nothing from each other | Yes, embarrassingly parallel |
 
 ## 2.4 Why `current_grid` is read and `next_grid` is written
 
@@ -63,7 +63,7 @@ If both were the same array, a cell would read some neighbours that have **alrea
 | In-place, left to right | 25 | 56.25 | 14.06 | **95.31 (mass lost)** |
 | In-place, right to left | 14.06 | 56.25 | 25 | 95.31, different cells |
 
-In-place updating silently changes the numerical method (it becomes a Gauss–Seidel-like sweep), breaks mass conservation and makes the answer depend on the sweep order. In parallel it is worse: whether a thread sees the old or new value of a neighbour depends on timing, which is a **data race** and gives different answers from run to run. The rubric calls this an unsafe parallelisation. Double buffering costs one extra grid (1.8 MB at tier M) and makes every cell independent; swapping the two pointers after each step costs nothing.
+In-place updating silently changes the numerical method (it becomes a Gauss-Seidel-like sweep), breaks mass conservation and makes the answer depend on the sweep order. In parallel it is worse: whether a thread sees the old or new value of a neighbour depends on timing, which is a **data race** and gives different answers from run to run. The rubric calls this an unsafe parallelisation. Double buffering costs one extra grid (1.8 MB at tier M) and makes every cell independent; swapping the two pointers after each step costs nothing.
 
 # 3. Grid partitioning
 
@@ -77,7 +77,7 @@ A **halo or ghost cell** is a copy of a value owned by a neighbouring worker (or
 
 | Foster step | What we decided | Reason |
 |---|---|---|
-| **1. Partitioning** | Domain decomposition: the finest task is one cell update per step (R × C tasks per step). Second level: one task per ensemble member (16–32). | 2.1 shows cell updates are independent; members are completely independent. |
+| **1. Partitioning** | Domain decomposition: the finest task is one cell update per step (R × C tasks per step). Second level: one task per ensemble member (16 to 32). | 2.1 shows cell updates are independent; members are completely independent. |
 | **2. Communication** | Each cell needs its 4 neighbours from the previous step → *local, structured* communication (halo exchange) every step. Hourly reductions → *global* communication (Allreduce, 48 times). Ensemble statistics → one gather per hour. | Derived from the read sets in 2.1. |
 | **3. Agglomeration** | Group cells into **contiguous blocks of whole rows** (one block per thread or process), and on the GPU into 16 × 16 tiles. Communication then only happens at block edges (surface), while computation grows with block area (volume). | One cell = ~20 floating-point operations, far too small to be a task on its own. Row blocks are contiguous in memory (row-major storage), so halos are contiguous and caches are used well. |
 | **4. Mapping** | OpenMP: one row block per core (static schedule). MPI: one row block per process; members across nodes for the ensemble. CUDA: one thread per cell, tiles to thread blocks, all fields stay on the GPU. | Work per cell is uniform, so a static, equal-size mapping balances load without dynamic scheduling. |
@@ -99,7 +99,7 @@ Numbers are for **tier M (480 × 480, 5,232 steps)** with a 1-D row decompositio
 | Halo time per step, 1 Gb Ethernet (α ≈ 50 µs, β ≈ 0.125 GB/s) | 2 × (50 + 31) µs ≈ 160 µs → **larger than compute** |
 | Hourly reductions | ~25 doubles (9 district sums and maxima, exposure, counts) via `MPI_Allreduce` + 20 (value, index) pairs per rank gathered to rank 0; 48 times per forecast → negligible |
 
-Conclusions: (1) within one node, domain decomposition is cheap; (2) across Ethernet-connected nodes, a tier-M member is too small to split — it is better to give **whole ensemble members** to different nodes (no halos at all) and split a member only inside a node, or only for the large tiers L and XL where each rank has much more work per halo row. Halo exchange will use non-blocking `MPI_Isend/MPI_Irecv` so that interior rows can be computed while halos are in flight (Phase 3 overlap).
+Conclusions: (1) within one node, domain decomposition is cheap; (2) across Ethernet-connected nodes, a tier-M member is too small to split. It is better to give **whole ensemble members** to different nodes (no halos at all) and split a member only inside a node, or only for the large tiers L and XL where each rank has much more work per halo row. Halo exchange will use non-blocking `MPI_Isend/MPI_Irecv` so that interior rows can be computed while halos are in flight (Phase 3 overlap).
 
 **Synchronisation and deadlock.** Every rank posts both receives before its sends (or uses `MPI_Sendrecv`), and the top and bottom ranks use `MPI_PROC_NULL` for the missing neighbour, so no rank waits on a message that is never sent.
 
@@ -113,7 +113,7 @@ These are reasoned hypotheses: MPI and CUDA are taught after Phase 1, and any ch
 * Granularity: 480 rows / 4 threads = 120 rows (57,600 cells) per thread per step. Synchronisation: ~2 barriers × 5,232 steps; at a few µs each that is < 30 ms, about 1 % of the 2.9 s stencil time.
 * Hourly reductions: `reduction(+: sum, wsum) reduction(max: mx)` and OpenMP 4.5 array reductions `reduction(+: dsum[:9], dcount[:9]) reduction(max: dmax[:9])` for district statistics; per-thread top-20 lists merged in a `critical` section.
 * First-touch initialisation of the arrays with the same static schedule, so each thread's rows live in its local memory.
-* Predicted speedup on 4 cores for the stencil: **3.0–3.6×** (limited by shared cache/memory bandwidth; see 04).
+* Predicted speedup on 4 cores for the stencil: **3.0 to 3.6×** (limited by shared cache/memory bandwidth; see 04).
 
 ## 6.2 MPI (distributed memory)
 
