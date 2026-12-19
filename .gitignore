@@ -1,0 +1,15 @@
+# build products
+03_Serial_Baseline/serial
+*.o
+gmon.out
+docs/build/
+# large generated datasets (regenerate with dataset/make_tier.py)
+03_Serial_Baseline/dataset/data_default/
+03_Serial_Baseline/dataset/data_M/
+03_Serial_Baseline/dataset/data_L/
+03_Serial_Baseline/dataset/data_XL/
+03_Serial_Baseline/dataset/*.log
+# temporary test data
+03_Serial_Baseline/tests/work/
+__pycache__/
+03_Serial_Baseline/output/tier_L/final_pm25.csv
