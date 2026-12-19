@@ -1,0 +1,11 @@
+# Keep Unix line endings so scripts run in WSL/Linux even when cloned on Windows
+*.sh       text eol=lf
+*.py       text eol=lf
+*.cpp      text eol=lf
+*.cfg      text eol=lf
+*.md       text eol=lf
+*.csv      text eol=lf
+*.json     text eol=lf
+Makefile   text eol=lf
+*.pdf      binary
+*.png      binary
